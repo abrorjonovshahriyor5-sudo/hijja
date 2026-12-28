@@ -1,98 +1,101 @@
-import pygame
-import sys
-import random
-
-# 1. HDR Sozlamalar
-pygame.init()
-WIDTH, HEIGHT = 1920, 1080
-screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
-SW, SH = screen.get_size()
-
-game_surface = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
-
-# Ranglar (HDR ranglar palitrasi)
-SKY_GRADIENT = (230, 245, 255)
-DINO_CORE = (40, 44, 52)
-SUN_GLOW = (255, 200, 0, 100) # Shaffof yorug'lik
-GROUND_DEEP = (100, 100, 100)
-
-clock = pygame.time.Clock()
-font = pygame.font.SysFont("Verdana", 60, bold=True)
-
-def draw_glow_circle(surf, color, pos, radius):
-    """ Quyosh atrofida HDR nurlanish effekti """
-    for i in range(10):
-        alpha = 150 - (i * 15)
-        if alpha < 0: alpha = 0
-        s = pygame.Surface((radius*4, radius*4), pygame.SRCALPHA)
-        pygame.draw.circle(s, (color[0], color[1], color[2], alpha), (radius*2, radius*2), radius + (i*15))
-        surf.blit(s, (pos[0] - radius*2, pos[1] - radius*2))
-
-class Dino:
-    def __init__(self):
-        self.x, self.y = 250, 800
-        self.vel_y = 0
-        self.is_jumping = False
-        self.step = 0
-
-    def draw(self, surf):
-        x, y = self.x, self.y
-        # Dinozavrning o'ta aniq detallari
-        # Soya (Yumshoq)
-        s = pygame.Surface((200, 40), pygame.SRCALPHA)
-        pygame.draw.ellipse(s, (0, 0, 0, 60), (0, 0, 180, 30))
-        surf.blit(s, (x - 20, 910))
-
-        # Tana qismlari (HD piksellarda)
-        pygame.draw.rect(surf, DINO_CORE, (x, y, 140, 90), border_radius=8) # Tana
-        pygame.draw.rect(surf, DINO_CORE, (x+100, y-80, 70, 100), border_radius=5) # Bo'yin
-        pygame.draw.rect(surf, DINO_CORE, (x+110, y-120, 130, 70), border_radius=10) # Bosh
-        
-        # Detallar (Ko'z va Tishlar)
-        pygame.draw.circle(surf, (255, 255, 255), (x+190, y-95), 12) # Ko'z
-        pygame.draw.circle(surf, (0, 0, 0), (x+195, y-95), 5) # Qorachiq
-        for i in range(3): # Tishlar
-            pygame.draw.rect(surf, (240, 240, 240), (x+180+i*15, y-60, 10, 10))
-
-        # Oyoqlar (Smooth animatsiya)
-        self.step += 1
-        offset = (pygame.math.sin(self.step * 0.2) * 20) if not self.is_jumping else 0
-        pygame.draw.rect(surf, DINO_CORE, (x+30, y+90 + (offset if offset > 0 else 0), 35, 50), border_radius=4)
-        pygame.draw.rect(surf, DINO_CORE, (x+80, y+90 + (-offset if offset < 0 else 0), 35, 50), border_radius=4)
-
-    def update(self):
-        self.y += self.vel_y
-        self.vel_y += 2.2 # Yuqori aniqlikdagi fizika
-        if self.y >= 800:
-            self.y = 800
-            self.is_jumping = False
-
-class Obstacle:
-    def __init__(self, x):
-        self.x = x
-        self.type = random.choice(['tall', 'wide'])
-        
-    def draw(self, surf):
-        # HDR Kaktus
-        color = (20, 100, 40)
-        pygame.draw.rect(surf, color, (self.x, 750, 60, 170), border_radius=10) # Asos
-        pygame.draw.rect(surf, (10, 80, 30), (self.x-30, 800, 30, 60), border_radius=5) # Qo'l
-        # Detallashgan ignalar (HD)
-        for i in range(0, 150, 30):
-            pygame.draw.line(surf, (255,255,255, 100), (self.x, 760+i), (self.x+60, 760+i), 1)
-
-def main():
-    dino = Dino()
-    obstacles = [Obstacle(WIDTH + 500), Obstacle(WIDTH + 1400)]
-    score = 0
-    speed = 22
-    bg_x = 0
-
-    while True:
-        game_surface.fill(SKY_GRADIENT)
-        
-        # HDR Quyosh nurlanishi
-        draw_glow_circle(game_surface, (255, 220, 0), (1600, 250), 70)
-        pygame.draw.circle(game_surface, (255, 255, 255), (1600, 250), 60)
-
-        for event in pygame.
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hijjalab o‘qiymiz</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0f6b63">
+<meta name="claude:search" content="Arab harflari va hijjalab o‘qishni o‘rgatadigan o‘zbekcha o‘yin. Harflarni ko‘rib chiqasiz, zabar, zer, pesh bilan bo‘g‘in topasiz va so‘zlarni hijjalab o‘qiysiz.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap');
+:root{color-scheme:light;--bg:#eef3f1;--card:#fff;--ink:#14302e;--acc:#0f6b63;--on:#fff;--ok:#bfe6c4;--no:#f4c3bb;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1f1e;--card:#18302e;--ink:#e8f2ef;--acc:#63c7bb;--on:#0f1f1e;--ok:#245c36;--no:#73332c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1f1e;--card:#18302e;--ink:#e8f2ef;--acc:#63c7bb;--on:#0f1f1e;--ok:#245c36;--no:#73332c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:16px;text-align:center}
+h1{font-size:22px;margin:4px 0 14px}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid transparent;border-radius:12px;padding:12px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc)}
+nav,.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+nav button[aria-pressed=true],.main{background:var(--acc);color:var(--on)}
+.ar{font-family:Amiri,"Noto Naskh Arabic",serif;direction:rtl}
+.big{font-size:96px;line-height:1.7;background:var(--card);border-radius:24px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:rtl;margin-top:16px}
+.grid button{font-size:36px;padding:4px}
+.ok{background:var(--ok)}.no{background:var(--no)}
+p{min-height:1.5em}
+</style>
+</head>
+<body>
+<main>
+<h1>Hijjalab o‘qiymiz</h1>
+<nav></nav>
+<section id="s"></section>
+</main>
+<script>
+// harf, nomi, zabar, zer, pesh
+const L=`ا alif a i u|ب be ba bi bu|ت te ta ti tu|ث se sa si su|ج jim ja ji ju|ح ha ha hi hu|خ xo xo xi xu|د dol da di du|ذ zol za zi zu|ر ro ro ri ru|ز ze za zi zu|س sin sa si su|ش shin sha shi shu|ص sod so si su|ض dod do di du|ط to to ti tu|ظ zo zo zi zu|ع ayn ’a ’i ’u|غ g‘ayn g‘o g‘i g‘u|ف fe fa fi fu|ق qof qo qi qu|ك kof ka ki ku|ل lam la li lu|م mim ma mi mu|ن nun na ni nu|ه hoyi-havvaz ha hi hu|و vov va vi vu|ي yo ya yi yu`.split('|').map(x=>x.split(' '));
+const H=[['\u064E','zabar'],['\u0650','zer'],['\u064F','pesh']];
+const W=[['ك ك0,ت ت0,ب ب0','yozdi'],['ج,ل,س','o‘tirdi'],['ذ,ه,ب','ketdi'],['ف,ت,ح','ochdi'],['خ,ل,ق','yaratdi'],['ر,ز,ق','rizq berdi'],['ن,ص,ر','yordam berdi'],['د,خ,ل','kirdi']];
+W[0][0]='ك,ت,ب';
+const s=document.getElementById('s'),nav=document.querySelector('nav');
+const rnd=n=>Math.random()*n|0;
+const el=(t,txt,c)=>{const e=document.createElement(t);e.textContent=txt||'';if(c)e.className=c;s.append(e);return e};
+let score=0,total=0,w=0;
+const N='أَلِف بَاء تَاء ثَاء جِيم حَاء خَاء دَال ذَال رَاء زَاي سِين شِين صَاد ضَاد طَاء ظَاء عَيْن غَيْن فَاء قَاف كَاف لَام مِيم نُون هَاء وَاو يَاء'.split(' ');
+function say(t){
+  if(!window.speechSynthesis){alert0();return}
+  const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.7;
+  const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ar'));if(v)u.voice=v;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+function alert0(){const p=s.querySelector('p');if(p)p.textContent='Bu brauzerda ovoz ishlamaydi'}
+function letters(){
+  const big=el('div','ا','ar big'),info=el('p','Harfni bosing'),g=el('div','','grid');
+  L.forEach(l=>{const b=document.createElement('button');b.textContent=l[0];b.className='ar';
+    b.onclick=()=>{say(N[L.indexOf(l)]);big.onclick=()=>say(N[L.indexOf(l)]);big.textContent=l[0];info.textContent=l[1]+': '+l.slice(2).join(', ')+' (zabar, zer, pesh)';scrollTo(0,0)};g.append(b)});
+}
+function quiz(){
+  s.innerHTML='';
+  const l=L[rnd(28)],h=rnd(3),ans=l[2+h];
+  let ch=l[0]+H[h][0];
+  if(l[0]=='ا')ch=['أ\u064E','إ\u0650','أ\u064F'][h];
+  el('div',ch,'ar big').onclick=()=>say(ch);
+  const info=el('p','Qanday o‘qiladi?');
+  const set=new Set([ans]);
+  while(set.size<3)set.add(Math.random()<.5?l[2+rnd(3)]:L[rnd(28)][2+h]);
+  const box=el('div','','opts');let done=false;
+  [...set].sort(()=>Math.random()-.5).forEach(o=>{const b=document.createElement('button');b.textContent=o;box.append(b);
+    b.onclick=()=>{if(done)return;done=true;total++;
+      if(o==ans){score++;b.className='ok'}else{b.className='no';[...box.children].find(x=>x.textContent==ans).className='ok'}
+      info.textContent=`${l[1]} ${H[h][1]}: ${ans}. Natija: ${score}/${total}`;
+      const n=el('button','Keyingisi','main');n.style.marginTop='12px';n.onclick=quiz};
+  });
+}
+function words(){
+  s.innerHTML='';
+  const [str,mean]=W[w],ls=str.split(',').map(c=>L.find(l=>l[0]==c));
+  const big=el('div',ls.map(l=>l[0]+H[0][0]).join(''),'ar big');
+  const info=el('p','Har bosishda bitta harfni hijjalang'),out=el('p');
+  let i=0;
+  const b=el('button','Hijjalash','main');
+  b.onclick=()=>{
+    if(i<ls.length){const l=ls[i++];say(l[0]+H[0][0]);info.textContent=`${l[1]} zabar: ${l[2]}`;out.textContent=ls.slice(0,i).map(x=>x[2]).join('-');
+      if(i==ls.length)b.textContent='So‘zni o‘qish'}
+    else if(i==ls.length){i++;say(ls.map(l=>l[0]+H[0][0]).join(''));info.textContent=`${ls.map(x=>x[2]).join('')}: “${mean}”`;b.textContent='Keyingi so‘z'}
+    else{w=(w+1)%W.length;words()}
+  };
+}
+[['Harflar',letters],['Hijja',quiz],['So‘zlar',words]].forEach(([name,f],i)=>{
+  const b=document.createElement('button');b.textContent=name;nav.append(b);
+  b.onclick=()=>{[...nav.children].forEach(x=>x.setAttribute('aria-pressed',x==b));s.innerHTML='';f()};
+  if(!i)b.click();
+});
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>
