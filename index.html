@@ -1,0 +1,98 @@
+import pygame
+import sys
+import random
+
+# 1. HDR Sozlamalar
+pygame.init()
+WIDTH, HEIGHT = 1920, 1080
+screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+SW, SH = screen.get_size()
+
+game_surface = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+
+# Ranglar (HDR ranglar palitrasi)
+SKY_GRADIENT = (230, 245, 255)
+DINO_CORE = (40, 44, 52)
+SUN_GLOW = (255, 200, 0, 100) # Shaffof yorug'lik
+GROUND_DEEP = (100, 100, 100)
+
+clock = pygame.time.Clock()
+font = pygame.font.SysFont("Verdana", 60, bold=True)
+
+def draw_glow_circle(surf, color, pos, radius):
+    """ Quyosh atrofida HDR nurlanish effekti """
+    for i in range(10):
+        alpha = 150 - (i * 15)
+        if alpha < 0: alpha = 0
+        s = pygame.Surface((radius*4, radius*4), pygame.SRCALPHA)
+        pygame.draw.circle(s, (color[0], color[1], color[2], alpha), (radius*2, radius*2), radius + (i*15))
+        surf.blit(s, (pos[0] - radius*2, pos[1] - radius*2))
+
+class Dino:
+    def __init__(self):
+        self.x, self.y = 250, 800
+        self.vel_y = 0
+        self.is_jumping = False
+        self.step = 0
+
+    def draw(self, surf):
+        x, y = self.x, self.y
+        # Dinozavrning o'ta aniq detallari
+        # Soya (Yumshoq)
+        s = pygame.Surface((200, 40), pygame.SRCALPHA)
+        pygame.draw.ellipse(s, (0, 0, 0, 60), (0, 0, 180, 30))
+        surf.blit(s, (x - 20, 910))
+
+        # Tana qismlari (HD piksellarda)
+        pygame.draw.rect(surf, DINO_CORE, (x, y, 140, 90), border_radius=8) # Tana
+        pygame.draw.rect(surf, DINO_CORE, (x+100, y-80, 70, 100), border_radius=5) # Bo'yin
+        pygame.draw.rect(surf, DINO_CORE, (x+110, y-120, 130, 70), border_radius=10) # Bosh
+        
+        # Detallar (Ko'z va Tishlar)
+        pygame.draw.circle(surf, (255, 255, 255), (x+190, y-95), 12) # Ko'z
+        pygame.draw.circle(surf, (0, 0, 0), (x+195, y-95), 5) # Qorachiq
+        for i in range(3): # Tishlar
+            pygame.draw.rect(surf, (240, 240, 240), (x+180+i*15, y-60, 10, 10))
+
+        # Oyoqlar (Smooth animatsiya)
+        self.step += 1
+        offset = (pygame.math.sin(self.step * 0.2) * 20) if not self.is_jumping else 0
+        pygame.draw.rect(surf, DINO_CORE, (x+30, y+90 + (offset if offset > 0 else 0), 35, 50), border_radius=4)
+        pygame.draw.rect(surf, DINO_CORE, (x+80, y+90 + (-offset if offset < 0 else 0), 35, 50), border_radius=4)
+
+    def update(self):
+        self.y += self.vel_y
+        self.vel_y += 2.2 # Yuqori aniqlikdagi fizika
+        if self.y >= 800:
+            self.y = 800
+            self.is_jumping = False
+
+class Obstacle:
+    def __init__(self, x):
+        self.x = x
+        self.type = random.choice(['tall', 'wide'])
+        
+    def draw(self, surf):
+        # HDR Kaktus
+        color = (20, 100, 40)
+        pygame.draw.rect(surf, color, (self.x, 750, 60, 170), border_radius=10) # Asos
+        pygame.draw.rect(surf, (10, 80, 30), (self.x-30, 800, 30, 60), border_radius=5) # Qo'l
+        # Detallashgan ignalar (HD)
+        for i in range(0, 150, 30):
+            pygame.draw.line(surf, (255,255,255, 100), (self.x, 760+i), (self.x+60, 760+i), 1)
+
+def main():
+    dino = Dino()
+    obstacles = [Obstacle(WIDTH + 500), Obstacle(WIDTH + 1400)]
+    score = 0
+    speed = 22
+    bg_x = 0
+
+    while True:
+        game_surface.fill(SKY_GRADIENT)
+        
+        # HDR Quyosh nurlanishi
+        draw_glow_circle(game_surface, (255, 220, 0), (1600, 250), 70)
+        pygame.draw.circle(game_surface, (255, 255, 255), (1600, 250), 60)
+
+        for event in pygame.
